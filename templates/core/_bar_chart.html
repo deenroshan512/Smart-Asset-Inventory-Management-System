@@ -1,0 +1,25 @@
+{% comment %}
+Horizontal bar chart (one series).
+Usage: {% include "core/_bar_chart.html" with chart=some_chart title="..." unit="assets" %}
+{% endcomment %}
+<figure class="viz-root viz-bars mb-0">
+  {% if title %}<figcaption class="viz-title">{{ title }}</figcaption>{% endif %}
+  {% if chart.total %}
+    <div class="viz-rows" role="list">
+      {% for row in chart.rows %}
+        <div class="viz-row" role="listitem" tabindex="0"
+             data-tip-label="{{ row.label }}" data-tip-value="{{ row.value }} {{ unit|default:'' }}"
+             data-tip-share="{{ row.share }}% of {{ chart.total }}"
+             aria-label="{{ row.label }}: {{ row.value }} {{ unit|default:'' }}, {{ row.share }}% of {{ chart.total }}">
+          <span class="viz-label">{{ row.label }}</span>
+          <span class="viz-track">
+            {% if row.value %}<span class="viz-bar" style="--len: {{ row.length|stringformat:'s' }}"></span>{% endif %}
+            <span class="viz-value">{{ row.value }}</span>
+          </span>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="viz-empty">No data yet.</p>
+  {% endif %}
+</figure>

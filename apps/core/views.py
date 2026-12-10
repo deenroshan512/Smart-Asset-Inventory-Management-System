@@ -1,6 +1,7 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db.models import Count
+from django.db.models.functions import ExtractYear
 from django.shortcuts import redirect, render
 
 from apps.assets.models import Asset
@@ -8,30 +9,41 @@ from apps.assignments.models import Assignment
 from apps.inventory.models import InventoryItem
 from apps.maintenance.models import RepairTicket
 
+from .charts import bar_rows, choice_counts
 from .forms import RepairTicketForm
 
 
 @login_required
 def dashboard(request):
     user = request.user
+    my_tickets = RepairTicket.objects.filter(reported_by=user)
     context = {
         "my_assignments": Assignment.objects.active().filter(employee=user).select_related("asset"),
-        "my_tickets": RepairTicket.objects.filter(reported_by=user).select_related("asset")[:10],
+        "my_tickets": my_tickets.select_related("asset")[:10],
+        "my_ticket_chart": choice_counts(my_tickets, "status", RepairTicket.Status.choices),
     }
 
     if user.is_technician or user.is_admin:
-        context["technician_tickets"] = (
-            RepairTicket.objects.active().filter(assigned_technician=user).select_related("asset")
-        )
+        queue = RepairTicket.objects.active().filter(assigned_technician=user)
+        context["technician_tickets"] = queue.select_related("asset")
+        # Priority is ordered, so keep Low -> Critical order rather than sorting by count.
+        context["queue_priority_chart"] = choice_counts(queue, "priority", RepairTicket.Priority.choices)
 
     if user.is_admin:
-        status_counts = dict(Asset.objects.values_list("status").annotate(n=Count("id")))
+        asset_status_chart = choice_counts(Asset.objects.all(), "status", Asset.Status.choices)
+        purchases_by_year = (
+            Asset.objects.annotate(year=ExtractYear("purchase_date"))
+            .values_list("year")
+            .annotate(n=Count("pk"))
+            .order_by("year")
+        )
         context.update(
             {
-                "total_assets": sum(status_counts.values()),
-                "asset_status_counts": [
-                    (label, status_counts.get(value, 0)) for value, label in Asset.Status.choices
-                ],
+                "total_assets": asset_status_chart["total"],
+                "asset_status_chart": asset_status_chart,
+                "asset_type_chart": choice_counts(Asset.objects.all(), "asset_type", Asset.AssetType.choices, sort=True),
+                "ticket_status_chart": choice_counts(RepairTicket.objects.all(), "status", RepairTicket.Status.choices),
+                "purchase_year_chart": bar_rows((str(year), n) for year, n in purchases_by_year),
                 "inventory_items": InventoryItem.objects.count(),
                 "low_stock_items": InventoryItem.objects.low_stock().order_by("quantity")[:10],
                 "low_stock_count": InventoryItem.objects.low_stock().count(),

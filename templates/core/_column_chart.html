@@ -1,0 +1,25 @@
+{% comment %}
+Vertical column chart for values over time (one series).
+Usage: {% include "core/_column_chart.html" with chart=some_chart title="..." unit="assets" %}
+{% endcomment %}
+<figure class="viz-root viz-columns mb-0">
+  {% if title %}<figcaption class="viz-title">{{ title }}</figcaption>{% endif %}
+  {% if chart.total %}
+    <div class="viz-plot" role="list">
+      {% for row in chart.rows %}
+        <div class="viz-col" role="listitem" tabindex="0"
+             data-tip-label="{{ row.label }}" data-tip-value="{{ row.value }} {{ unit|default:'' }}"
+             data-tip-share="{{ row.share }}% of {{ chart.total }}"
+             aria-label="{{ row.label }}: {{ row.value }} {{ unit|default:'' }}, {{ row.share }}% of {{ chart.total }}">
+          <span class="viz-col-area">
+            <span class="viz-value">{{ row.value }}</span>
+            {% if row.value %}<span class="viz-column" style="--len: {{ row.length|stringformat:'s' }}"></span>{% endif %}
+          </span>
+          <span class="viz-label">{{ row.label }}</span>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="viz-empty">No data yet.</p>
+  {% endif %}
+</figure>

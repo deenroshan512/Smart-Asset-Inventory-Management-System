@@ -2,7 +2,12 @@
 
 A Django app where a company tracks its assets (laptops, monitors, furniture, tools), its consumable stock (cables, toner, paper), which employee holds which asset, and repair tickets.
 
-**Module 1 status:** backend, all models, admin panel, dummy data, and a small HTML layer (login, dashboard, raise-ticket form).
+**Module 1 status:** backend, all models, admin panel, dummy data, and a small HTML layer (login, a dashboard with counts and charts, raise-ticket form).
+
+**Dashboard charts** are plain HTML/CSS bars, with no chart library. Hovering or tabbing to a bar shows its value and share of the total.
+- Admin: assets by status, assets by type, repair tickets by status, assets purchased per year.
+- Technician: my open tickets by priority.
+- Employee: my tickets by status (shown once they have raised a ticket).
 
 ## Quick start
 

@@ -21,16 +21,30 @@
 </div>
 
 <div class="row g-3 mb-4">
-  <div class="col-md-4">
-    <div class="card h-100"><div class="card-header">Assets by status</div>
-      <ul class="list-group list-group-flush">
-        {% for label, count in asset_status_counts %}
-          <li class="list-group-item d-flex justify-content-between"><span>{{ label }}</span><strong>{{ count }}</strong></li>
-        {% endfor %}
-      </ul>
-    </div>
+  <div class="col-lg-6">
+    <div class="card h-100"><div class="card-body">
+      {% include "core/_bar_chart.html" with chart=asset_status_chart title="Assets by status" unit="assets" %}
+    </div></div>
   </div>
-  <div class="col-md-8">
+  <div class="col-lg-6">
+    <div class="card h-100"><div class="card-body">
+      {% include "core/_bar_chart.html" with chart=asset_type_chart title="Assets by type" unit="assets" %}
+    </div></div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card h-100"><div class="card-body">
+      {% include "core/_bar_chart.html" with chart=ticket_status_chart title="Repair tickets by status" unit="tickets" %}
+    </div></div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card h-100"><div class="card-body">
+      {% include "core/_column_chart.html" with chart=purchase_year_chart title="Assets purchased per year" unit="assets" %}
+    </div></div>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-12">
     <div class="card h-100"><div class="card-header">Low stock</div>
       <table class="table table-sm mb-0">
         <thead><tr><th>Item</th><th>Type</th><th class="text-end">Qty</th><th class="text-end">Threshold</th></tr></thead>
@@ -63,6 +77,15 @@
 {% endif %}
 
 {% if user.is_technician or user.is_admin %}
+{% if user.is_technician %}
+<div class="row g-3 mb-4">
+  <div class="col-lg-6">
+    <div class="card h-100"><div class="card-body">
+      {% include "core/_bar_chart.html" with chart=queue_priority_chart title="My open tickets by priority" unit="tickets" %}
+    </div></div>
+  </div>
+</div>
+{% endif %}
 <div class="card mb-4"><div class="card-header">Tickets assigned to me</div>
   <table class="table table-sm mb-0">
     <thead><tr><th>Ticket</th><th>Asset</th><th>Issue</th><th>Priority</th><th>Status</th></tr></thead>
@@ -74,6 +97,16 @@
     {% endfor %}
     </tbody>
   </table>
+</div>
+{% endif %}
+
+{% if not user.is_admin and my_ticket_chart.total %}
+<div class="row g-3 mb-4">
+  <div class="col-lg-6">
+    <div class="card h-100"><div class="card-body">
+      {% include "core/_bar_chart.html" with chart=my_ticket_chart title="My tickets by status" unit="tickets" %}
+    </div></div>
+  </div>
 </div>
 {% endif %}
 

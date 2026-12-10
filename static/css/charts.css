@@ -1,0 +1,109 @@
+/* Dashboard charts: plain HTML/CSS, one series each. */
+.viz-root {
+  --surface-1: #ffffff;
+  --text-primary: #191919;
+  --text-secondary: #666666;
+  --grid: #e5e5e5;
+  --series-1: #257de0;
+  --series-1-hover: #1b64be;
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 0.875rem;
+}
+.viz-title { font-weight: 600; margin-bottom: 0.75rem; }
+.viz-empty { color: var(--text-secondary); margin: 0; }
+
+/* ---- Horizontal bars ---- */
+.viz-rows { display: flex; flex-direction: column; gap: 2px; }
+.viz-row {
+  display: grid;
+  grid-template-columns: minmax(6.5rem, 34%) 1fr;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 4px 0;          /* hit target is the whole row, larger than the bar */
+  border-radius: 4px;
+  cursor: default;
+  outline: none;
+}
+.viz-label { color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.viz-track {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  border-left: 1px solid var(--grid);   /* the shared baseline */
+  min-height: 18px;
+}
+.viz-bar {
+  display: block;
+  flex: none;
+  height: 16px;
+  /* --len is 0-100 (share of the largest value); keep 2.5rem free for the value at the tip */
+  width: calc((100% - 2.5rem) * var(--len) / 100);
+  min-width: 2px;
+  background: var(--series-1);
+  border-radius: 0 4px 4px 0;           /* rounded data-end, square at the baseline */
+}
+.viz-value { color: var(--text-primary); font-variant-numeric: tabular-nums; }
+
+/* ---- Columns ---- */
+.viz-plot {
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  height: 200px;
+}
+.viz-col {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border-radius: 4px;
+  outline: none;
+  cursor: default;
+}
+.viz-col-area {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 2px;
+  border-bottom: 1px solid var(--grid); /* the shared baseline */
+}
+.viz-column {
+  display: block;
+  flex: none;
+  width: min(24px, 70%);
+  /* --len is 0-100; keep 1.5rem free above the tallest column for its value */
+  height: calc((100% - 1.5rem) * var(--len) / 100);
+  min-height: 2px;
+  background: var(--series-1);
+  border-radius: 4px 4px 0 0;           /* rounded data-end, square at the baseline */
+}
+.viz-col .viz-label { padding-top: 0.35rem; font-size: 0.75rem; }
+
+/* ---- Hover / focus ---- */
+.viz-row:hover, .viz-row:focus-visible,
+.viz-col:hover, .viz-col:focus-visible { background: #f3f6fa; }
+.viz-row:hover .viz-bar, .viz-row:focus-visible .viz-bar,
+.viz-col:hover .viz-column, .viz-col:focus-visible .viz-column { background: var(--series-1-hover); }
+.viz-row:focus-visible, .viz-col:focus-visible { box-shadow: 0 0 0 2px var(--series-1); }
+
+.viz-tooltip {
+  position: fixed;
+  z-index: 1080;
+  pointer-events: none;
+  background: #191919;
+  color: #ffffff;
+  padding: 0.4rem 0.6rem;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  line-height: 1.35;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  opacity: 0;
+  transition: opacity 0.08s;
+}
+.viz-tooltip.is-visible { opacity: 1; }
+.viz-tooltip strong { display: block; }
+.viz-tooltip span { color: #cfcfcf; }

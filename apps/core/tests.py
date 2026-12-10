@@ -188,3 +188,32 @@ class SeedAndAdminSmokeTests(TestCase):
                 self.assertEqual(self.client.get(reverse(name)).status_code, 200)
         asset = Asset.objects.first()
         self.assertEqual(self.client.get(reverse("admin:assets_asset_change", args=[asset.pk])).status_code, 200)
+
+
+class ChartDataTests(TestCase):
+    def test_bar_rows_scale_to_largest_value(self):
+        from apps.core.charts import bar_rows
+
+        chart = bar_rows([("A", 10), ("B", 5), ("C", 0)])
+        self.assertEqual(chart["total"], 15)
+        self.assertEqual([r["length"] for r in chart["rows"]], [100, 50, 0])
+        self.assertEqual([r["share"] for r in chart["rows"]], [67, 33, 0])
+
+    def test_bar_rows_empty(self):
+        from apps.core.charts import bar_rows
+
+        self.assertEqual(bar_rows([]), {"total": 0, "rows": []})
+
+    def test_dashboard_charts_render_for_each_role(self):
+        call_command("seed_data", verbosity=0, stdout=StringIO())
+        expectations = {
+            "admin": ["Assets by status", "Assets by type", "Repair tickets by status", "Assets purchased per year"],
+            "tech.ravi": ["My open tickets by priority"],
+        }
+        for username, titles in expectations.items():
+            self.client.force_login(User.objects.get(username=username))
+            html = self.client.get(reverse("core:dashboard")).content.decode()
+            for title in titles:
+                with self.subTest(user=username, chart=title):
+                    self.assertIn(title, html)
+            self.assertIn("--len:", html)
