@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · SAIMS{% endblock %}
+{% block content %}
+<h1 class="h3 mb-4">Dashboard</h1>
+
+{% if user.is_admin %}
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3"><div class="card"><div class="card-body">
+    <div class="text-muted small">Total assets</div><div class="fs-3 fw-semibold">{{ total_assets }}</div>
+  </div></div></div>
+  <div class="col-6 col-md-3"><div class="card"><div class="card-body">
+    <div class="text-muted small">Active assignments</div><div class="fs-3 fw-semibold">{{ active_assignments }}</div>
+  </div></div></div>
+  <div class="col-6 col-md-3"><div class="card"><div class="card-body">
+    <div class="text-muted small">Open repair tickets</div><div class="fs-3 fw-semibold">{{ open_tickets }}</div>
+  </div></div></div>
+  <div class="col-6 col-md-3"><div class="card"><div class="card-body">
+    <div class="text-muted small">Low-stock items</div>
+    <div class="fs-3 fw-semibold {% if low_stock_count %}text-danger{% endif %}">{{ low_stock_count }} <span class="fs-6 text-muted">/ {{ inventory_items }}</span></div>
+  </div></div></div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="card h-100"><div class="card-header">Assets by status</div>
+      <ul class="list-group list-group-flush">
+        {% for label, count in asset_status_counts %}
+          <li class="list-group-item d-flex justify-content-between"><span>{{ label }}</span><strong>{{ count }}</strong></li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  <div class="col-md-8">
+    <div class="card h-100"><div class="card-header">Low stock</div>
+      <table class="table table-sm mb-0">
+        <thead><tr><th>Item</th><th>Type</th><th class="text-end">Qty</th><th class="text-end">Threshold</th></tr></thead>
+        <tbody>
+        {% for item in low_stock_items %}
+          <tr><td>{{ item.name }}</td><td>{{ item.get_item_type_display }}</td>
+              <td class="text-end {% if item.quantity == 0 %}text-danger fw-bold{% endif %}">{{ item.quantity }} {{ item.unit }}</td>
+              <td class="text-end">{{ item.threshold }}</td></tr>
+        {% empty %}<tr><td colspan="4" class="text-muted">All items are above threshold.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="card mb-4"><div class="card-header">Recent repair tickets</div>
+  <table class="table table-sm mb-0">
+    <thead><tr><th>Ticket</th><th>Asset</th><th>Issue</th><th>Priority</th><th>Status</th><th>Technician</th></tr></thead>
+    <tbody>
+    {% for t in recent_tickets %}
+      <tr><td>{{ t.ticket_number }}</td><td>{{ t.asset.asset_tag }}</td><td>{{ t.issue }}</td>
+          <td>{{ t.get_priority_display }}</td><td>{{ t.get_status_display }}</td>
+          <td>{{ t.assigned_technician|default:"-" }}</td></tr>
+    {% empty %}<tr><td colspan="6" class="text-muted">No tickets yet.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+{% if user.is_technician or user.is_admin %}
+<div class="card mb-4"><div class="card-header">Tickets assigned to me</div>
+  <table class="table table-sm mb-0">
+    <thead><tr><th>Ticket</th><th>Asset</th><th>Issue</th><th>Priority</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for t in technician_tickets %}
+      <tr><td>{{ t.ticket_number }}</td><td>{{ t.asset }}</td><td>{{ t.issue }}</td>
+          <td>{{ t.get_priority_display }}</td><td>{{ t.get_status_display }}</td></tr>
+    {% empty %}<tr><td colspan="5" class="text-muted">Nothing in your queue.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+<div class="row g-3">
+  <div class="col-md-6">
+    <div class="card h-100"><div class="card-header">My assets</div>
+      <ul class="list-group list-group-flush">
+        {% for a in my_assignments %}
+          <li class="list-group-item">
+            <strong>{{ a.asset.asset_tag }}</strong> · {{ a.asset.name }}
+            <span class="badge text-bg-secondary">{{ a.asset.get_status_display }}</span>
+            <div class="small text-muted">Since {{ a.date_assigned }}{% if a.expected_return_date %} · due back {{ a.expected_return_date }}{% endif %}{% if a.is_overdue %} <span class="text-danger">(overdue)</span>{% endif %}</div>
+          </li>
+        {% empty %}<li class="list-group-item text-muted">No assets assigned to you.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card h-100"><div class="card-header d-flex justify-content-between align-items-center">
+      My tickets <a class="btn btn-sm btn-primary" href="{% url 'core:raise_ticket' %}">Raise ticket</a></div>
+      <ul class="list-group list-group-flush">
+        {% for t in my_tickets %}
+          <li class="list-group-item">{{ t.ticket_number }} · {{ t.issue }}
+            <span class="badge text-bg-info">{{ t.get_status_display }}</span>
+            <div class="small text-muted">{{ t.asset }}</div></li>
+        {% empty %}<li class="list-group-item text-muted">You haven't raised any tickets.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

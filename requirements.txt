@@ -1,0 +1,4 @@
+Django>=5.2,<7
+python-dotenv>=1.0
+# PostgreSQL driver (needed only when DB_ENGINE=postgres)
+# psycopg[binary]>=3.2
